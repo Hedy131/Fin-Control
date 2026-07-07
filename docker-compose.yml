@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: fincontrol-db
+    environment:
+      POSTGRES_DB: fincontrol
+      POSTGRES_USER: fincontrol
+      POSTGRES_PASSWORD: fincontrol
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: fincontrol-backend
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://fincontrol:fincontrol@db:5432/fincontrol
+      PYTHONUNBUFFERED: 1
+    depends_on:
+      - db
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: fincontrol-frontend
+    env_file:
+      - .env
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:
