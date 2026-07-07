@@ -28,3 +28,25 @@ def create_budget(payload: BudgetCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(budget)
     return budget
+
+
+@router.put("/{budget_id}", response_model=BudgetOut)
+def update_budget(budget_id: int, payload: BudgetCreate, db: Session = Depends(get_db)):
+    budget = db.query(Budget).filter(Budget.id == budget_id).first()
+    if not budget:
+        raise HTTPException(status_code=404, detail="Orçamento não encontrado")
+    for key, value in payload.model_dump().items():
+        setattr(budget, key, value)
+    db.commit()
+    db.refresh(budget)
+    return budget
+
+
+@router.delete("/{budget_id}")
+def delete_budget(budget_id: int, db: Session = Depends(get_db)):
+    budget = db.query(Budget).filter(Budget.id == budget_id).first()
+    if not budget:
+        raise HTTPException(status_code=404, detail="Orçamento não encontrado")
+    db.delete(budget)
+    db.commit()
+    return {"deleted": True}
